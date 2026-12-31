@@ -33,7 +33,7 @@ The PyTorch Windows-on-Arm page documents native Windows ARM64 CUDA wheels for R
 
 ## Decision
 
-Do **not** add an ARM64/CUDA 13.5 entry to the existing release matrix yet. Doing so would produce a misleading build target unless the CTranslate2 CUDA backend can first be compiled, imported and exercised on native Windows ARM64.
+Do **not** add an ARM64/CUDA 13.5 entry to the existing release matrix yet. CUDA 13.5 does list Windows ARM64 components, but the actual native MSVC + NVCC integration and CTranslate2 CUDA backend build/runtime remain unverified. A release target should wait until those are compiled, imported and exercised on native Windows ARM64.
 
 Keep the x64 CUDA 12.8 build untouched.
 
@@ -41,7 +41,7 @@ Keep the x64 CUDA 12.8 build untouched.
 
 1. **Native platform inventory:** On the actual RTX Spark, confirm Windows 11 ARM64, native ARM64 Python, Visual Studio/MSVC target architecture, CUDA Toolkit 13.5 compiler availability and NVIDIA driver/runtime.
 2. **CTranslate2 CPU baseline:** Build the upstream-supported Windows ARM64 CPU configuration (OpenBLAS/Ruy as appropriate) and verify the Python extension imports. This is a diagnostic baseline only, not the desired GPU deliverable.
-3. **CUDA compiler probe:** Determine whether the installed public CUDA 13.5 toolchain can compile a minimal native ARM64 `.cu` program using the native MSVC ARM64 host toolchain. Record the exact commands and compiler errors.
+3. **CUDA compiler probe:** Install/locate the CUDA 13.5 Windows ARM64 components and determine whether NVCC can compile a minimal native ARM64 `.cu` program using the native MSVC ARM64 host toolchain. Record exact component versions, commands and compiler errors.
 4. **CTranslate2 CUDA spike:** Only if step 3 succeeds, attempt a minimal CTranslate2 source build with CUDA enabled and ARM64-compatible CPU backend options. Do not assume Linux Jetson flags or binaries are portable to Windows.
 5. **Runtime proof on RTX Spark:** Verify `ctranslate2.get_supported_compute_types("cuda")`, instantiate a Faster-Whisper model with `device="cuda"`, transcribe a small known audio sample, check output correctness and confirm actual GPU utilisation.
 6. **Packaging:** Only after runtime proof, create a separate ARM64 environment/workflow and artifact suffix (proposed: `windows_arm64_cu135`). Keep it isolated from the existing x64 CUDA 12.8 environment.
@@ -61,6 +61,7 @@ Keep the x64 CUDA 12.8 build untouched.
 - CTranslate2 installation/build documentation: https://opennmt.net/CTranslate2/installation
 - CTranslate2 upstream CI (native Windows ARM64 CPU job): https://github.com/OpenNMT/CTranslate2/blob/master/.github/workflows/ci.yml
 - NVIDIA CUDA 13.5 Windows installation guide/compiler support: https://docs.nvidia.com/cuda/cuda-installation-guide-microsoft-windows/
+- NVIDIA CUDA 13.5 Update 1 component architecture matrix: https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/
 - PyTorch Windows on Arm / RTX Spark support: https://pytorch.org/get-started/additional-platforms/
 
 ---
